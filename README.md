@@ -275,6 +275,42 @@ sudo docker compose ps
 curl -i http://localhost:8080/health
 ```
 
+#### Option B: deploy a prebuilt image (used for this submission)
+
+A `t3.micro` has 1 GiB of RAM. Compiling the Go binary on it (`go mod download` + `go build`) can
+run out of memory or take a very long time. For this deployment, the image was built locally and
+copied to the server through the bastion. The repository is still cloned on the server for
+`docker-compose.yml` and `.env.example`.
+
+On your machine (repository root):
+
+```bash
+docker build -t muchtodo-backend:latest .
+docker save muchtodo-backend:latest -o muchtodo-backend.tar     # *.tar is gitignored
+
+BASTION_IP=$(terraform -chdir=terraform output -raw bastion_public_ip)
+BACKEND_IP=$(terraform -chdir=terraform output -raw backend_private_ip)
+scp -J ec2-user@$BASTION_IP muchtodo-backend.tar ec2-user@$BACKEND_IP:~
+```
+
+On the backend server:
+
+```bash
+git clone https://github.com/sirkels35/backend-deployment-assessment.git
+cd backend-deployment-assessment
+cp .env.example .env
+sed -i "s/^JWT_SECRET_KEY=.*/JWT_SECRET_KEY=$(openssl rand -hex 32)/" .env
+
+sudo docker load -i ~/muchtodo-backend.tar
+sudo docker compose up -d          # no --build: uses the loaded muchtodo-backend:latest image
+sudo docker compose ps
+curl -i http://localhost:8080/health
+```
+
+The `backend` service in `docker-compose.yml` sets both `build:` and `image: muchtodo-backend:latest`.
+Compose uses the loaded image if it's there and builds from the `Dockerfile` if it isn't, so the
+same file works for both options.
+
 ### 5. Check it through the ALB
 
 From your own machine:
@@ -330,8 +366,18 @@ down when you're finished.
 
 - `terraform.tfvars` (your real IP) and `.env` (JWT secret) are gitignored. Only the `.example`
   files are committed.
-- The committed `terraform.tfstate` contains no passwords or secret keys. It holds resource IDs,
-  the SSH **public** key and the user data scripts.
+- `terraform.tfstate` is committed on purpose, because the assessment requires it. It was checked
+  for secrets before committing:
+  - It has no attributes marked sensitive (`sensitive_attributes` is empty on all 29 resources).
+  - `password_data` is empty.
+  - It contains no AWS access keys, no private keys and no database credentials.
+  - The only key is the SSH **public** key. It also holds resource IDs and the user data scripts,
+    which contain no secrets.
+
+  To re-check it:
+  ```bash
+  grep -n -i -E 'password|secret|private_key|AKIA|PRIVATE KEY' terraform/terraform.tfstate
+  ```
 - The backend and MongoDB instances have no public IPs. The only way in is SSH through the bastion,
   and only from the IP in `my_ip`.
 - MongoDB port 27017 accepts connections from the backend security group only.
@@ -339,6 +385,10 @@ down when you're finished.
 ## Evidence
 
 The screenshots are in [`evidence/`](evidence/), numbered to match the assessment table.
+Screenshots 2 (`terraform plan`) and 3 (`terraform apply`) were not captured during provisioning.
+The resources they would show are in screenshots 4–8 and in the committed `terraform.tfstate`.
+`13-ec2-local-health-check.png` is extra evidence for item 13: a `200` from `/health` on the
+backend instance itself.
 
 | # | File | Shows |
 |---|---|---|
