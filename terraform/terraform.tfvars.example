@@ -1,0 +1,5 @@
+aws_region             = "eu-north-1"
+bastion_instance_type  = "t3.micro"
+backend_instance_type  = "t3.micro"
+mongodb_instance_type  = "t3.micro"
+my_ip                  = "YOUR_PUBLIC_IP/32"

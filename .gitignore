@@ -1,0 +1,33 @@
+# Terraform working directory
+.terraform/
+
+# Terraform variable files
+terraform.tfvars
+*.tfvars
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Private SSH keys
+backend-deployment-key
+backend-deployment-key.pub
+
+# AWS credentials
+.aws/
+
+# Environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+!.env.example
+
+# Terraform state backup and local debug output
+*.tfstate.backup
+terraform/mongodb-console.json
+
+# Saved Docker image archives (large, rebuild instead)
+*.tar

@@ -1,0 +1,46 @@
+# Git
+.git
+**/.git
+
+# Terraform
+.terraform
+**/.terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+terraform.tfstate.backup
+
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws
+
+# Evidence and documentation
+evidence/
+README.md
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+# Not needed to build the backend image
+terraform/
+*.tar
+docker-compose.yml
+Dockerfile
+.dockerignore
+.gitignore
+.gitattributes
+much-to-do/.git
+much-to-do/**/*_test.go
+much-to-do/**/*.cp
+much-to-do/Server/MuchToDo/docker-compose.yaml
