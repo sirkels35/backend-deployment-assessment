@@ -35,3 +35,6 @@ terraform/mongodb-console.json
 
 # Saved Docker image archives (large, rebuild instead)
 *.tar
+
+# Temporary backup files
+*.cp
